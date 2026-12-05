@@ -260,4 +260,6 @@ step again by hand: `/usr/local/share/jj/jj-setup.sh attach`, from the workspace
 
 ## Version History
 
+- **v1.0.1**: The git-hooks check in `jj-setup.sh` no longer pipes `find` into `grep -q`, whose exit
+  code is racy under `pipefail` (ShellCheck SC2337). No behavior change.
 - **v1.0.0**: Initial release.

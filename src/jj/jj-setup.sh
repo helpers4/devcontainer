@@ -293,7 +293,7 @@ init_repo() {
     log "${name}: now a colocated jj repo (git still works; git's HEAD gets detached on the first jj change)"
 
     if [ -n "$(git -C "${dir}" config --get core.hooksPath 2>/dev/null)" ] \
-        || find "${dir}/.git/hooks" -maxdepth 1 -type f ! -name '*.sample' 2>/dev/null | grep -q .; then
+        || [ -n "$(find "${dir}/.git/hooks" -maxdepth 1 -type f ! -name '*.sample' -print -quit 2>/dev/null)" ]; then
         warn "${name}: has git hooks, which jj never runs: run those checks yourself before jj git push"
     fi
     if [ -f "${dir}/.git/.graphite_repo_config" ]; then

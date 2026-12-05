@@ -209,6 +209,8 @@ without depending on that user's shell profile already including
 
 ## Version History
 
+- **v1.4.4**: `claude-rc`'s login check no longer pipes `claude auth status` into `grep -q`, whose
+  exit code is racy under `pipefail` (ShellCheck SC2337). No behavior change.
 - **v1.4.3**: the Remote Control server no longer pre-creates a session
   (`--no-create-session-in-dir`). claude.ai restricted that session to its GitHub connector and
   to the folder's repository, so Claude refused the devcontainer's `gh` and tokens. Start
