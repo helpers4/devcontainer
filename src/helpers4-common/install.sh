@@ -126,18 +126,32 @@ h4_arch_musl_triple() {
     esac
 }
 h4_github_latest_tag() {
-    local repo="$1" prefix="${2:-}"
-    # grep -o exits 1 on no match, which under the caller's `set -o pipefail`
-    # would otherwise abort the script right here on any transient API
-    # hiccup, with no diagnostic — the trailing `|| true` lets the caller's
-    # own empty-result check handle that instead.
+    local repo="$1" prefix="${2:-}" tag=""
+    # Every step ends in `|| true`: grep/sed exit non-zero on no match, which under the caller's
+    # `set -o pipefail` would abort the script with no diagnostic; the caller's own empty-result
+    # check handles that instead. The REST API alone is not enough: anonymously it allows 60
+    # requests an hour per IP, which shared CI runners use up, so each lookup also has a
+    # github.com fallback that does not count against that quota.
     if [ -n "${prefix}" ]; then
-        curl -s "https://api.github.com/repos/${repo}/releases" \
-            | grep -o "\"tag_name\": *\"${prefix}[^\"]*\"" | head -1 | cut -d'"' -f4 || true
+        # The releases list, newest first: the first tag with the prefix is the latest one.
+        tag="$(curl -fsSL --retry 2 "https://api.github.com/repos/${repo}/releases?per_page=100" 2>/dev/null \
+            | grep -o "\"tag_name\": *\"${prefix}[^\"]*\"" | head -1 | cut -d'"' -f4 || true)"
+        if [ -z "${tag}" ]; then
+            # Same order in the releases Atom feed (its last 10 releases).
+            tag="$(curl -fsSL --retry 2 "https://github.com/${repo}/releases.atom" 2>/dev/null \
+                | grep -o "/releases/tag/${prefix}[^\"<]*" | head -1 | sed 's|.*/releases/tag/||' || true)"
+        fi
     else
-        curl -s "https://api.github.com/repos/${repo}/releases/latest" \
-            | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4 || true
+        # github.com redirects /releases/latest to /releases/tag/<tag> (to /releases when the
+        # repo has no release, which leaves the tag empty).
+        tag="$(curl -fsSL --retry 2 -o /dev/null -w '%{url_effective}' "https://github.com/${repo}/releases/latest" 2>/dev/null \
+            | sed -n 's|.*/releases/tag/||p' || true)"
+        if [ -z "${tag}" ]; then
+            tag="$(curl -fsSL --retry 2 "https://api.github.com/repos/${repo}/releases/latest" 2>/dev/null \
+                | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4 || true)"
+        fi
     fi
+    if [ -n "${tag}" ]; then echo "${tag}"; fi
 }
 H4_COMMON
 
