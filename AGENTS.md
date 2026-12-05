@@ -64,7 +64,7 @@ version bump" below.
 | `github-dev` | 1.0.7 | gh CLI, Copilot Chat, PR/Issues/Actions extensions |
 | `graphite-dev` | 1.0.0 | Graphite CLI (`gt`, via npm) + Graphite VS Code extension, `gt auth` from `GRAPHITE_TOKEN` on start (dependsOn node) |
 | `copilot-dev` | 1.0.4 | Copilot Chat + AI instructions (commits, PRs, code review) |
-| `claude-dev` | 1.4.3 | Claude Code extension + CLI + `~/.claude` named-volume persistence (credentials + memory) + optional Remote Control server (`claude-rc`) |
+| `claude-dev` | 1.4.4 | Claude Code extension + CLI + `~/.claude` named-volume persistence (credentials + memory) + optional Remote Control server (`claude-rc`) |
 | `mistral-dev` | 1.3.2 | Mistral Vibe extension + `~/.vibe` named-volume persistence |
 | `cline-dev` | 1.1.0 | Cline extension (`saoudrizwan.claude-dev`) + optional CLI + `~/.cline` named-volume persistence |
 | `kimi-dev` | 1.0.0 | Kimi Code extension (`moonshot-ai.kimi-code`) + optional CLI + `~/.kimi-code` named-volume persistence |
@@ -77,7 +77,7 @@ version bump" below.
 | `pnpm-store` | 1.3.1 | Shared pnpm store via Docker named volume (dependsOn helpers4-common) |
 | `auto-header` | 1.2.4 | LGPL-3.0 license headers |
 | `git-absorb` | 1.2.3 | git-absorb from GitHub releases |
-| `jj` | 1.0.0 | jj CLI from jj-vcs/jj GitHub releases + VisualJJ extension; git identity/signing mirrored into `/etc/jj/conf.d` on attach, repos with jj commits in their history turned colocated (`initRepos: auto`), org-workspace names marked `(jj)`, `~/.config/jj` in a named volume, non-interactive config for AI agents + Claude Code skill |
+| `jj` | 1.0.1 | jj CLI from jj-vcs/jj GitHub releases + VisualJJ extension; git identity/signing mirrored into `/etc/jj/conf.d` on attach, repos with jj commits in their history turned colocated (`initRepos: auto`), org-workspace names marked `(jj)`, `~/.config/jj` in a named volume, non-interactive config for AI agents + Claude Code skill |
 | `bitwarden-secrets-manager` | 1.2.4 | `bws` CLI from bitwarden/sdk-sm GitHub releases, token-only auth, no persisted state |
 | `openbao-env` | 1.0.1 | Loads OpenBao KV v2 secrets into every process's env: POSIX loader sourced by profile.d/bash.bashrc/zshrc (so the userEnvProbe sees them before any lifecycle hook), memory-only cache in `/dev/shm/openbao`, AppRole via host-dropped wrapped secret_id or env, `openbao-env` CLI, optional `bao` CLI |
 | `dotfiles-sync` | 1.2.3 | Sync Git/SSH/GPG/npm/gh config from host; SSH key files opt-in (dependsOn helpers4-common) |
