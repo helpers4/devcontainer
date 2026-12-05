@@ -92,7 +92,7 @@ resolve_name() {
 }
 
 logged_in() {
-    claude auth status --json 2>/dev/null | grep -Eq '"loggedIn"[[:space:]]*:[[:space:]]*true'
+    grep -Eq '"loggedIn"[[:space:]]*:[[:space:]]*true' <<<"$(claude auth status --json 2>/dev/null)"
 }
 
 running() {
