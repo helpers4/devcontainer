@@ -25,7 +25,7 @@ used to each carry their own inline copy of.
 | `h4_detect_cloud_env` | Sets `IS_CLOUD_ENV` (`true`/`false`) and `ENV_LABEL` (`GitHub Codespaces`, `Gitpod`, `DevPod`, `WSL`, or `local`) by checking the well-known env vars each platform sets |
 | `h4_ensure_volume_writable <path> [--shared]` | Hands a root-owned named volume to the current user. Without `--shared`: always chown (safe for a volume exclusive to one container). With `--shared`: chown only while still root-owned, otherwise `chmod o+rwX` instead of stealing ownership from another concurrently-running project's container |
 | `h4_arch_musl_triple` | Maps `uname -m` to the `x86_64-unknown-linux-musl` / `aarch64-unknown-linux-musl` target-triple convention used by Rust-built CLI releases (`git-absorb`, `bitwarden-secrets-manager`) — echoes the triple, or writes an error to stderr and returns 1 on an unsupported architecture |
-| `h4_github_latest_tag <owner/repo> [prefix]` | Resolves a GitHub repo's latest release tag via the REST API — no prefix queries `/releases/latest` directly; with a prefix, scans the full `/releases` list for the first tag starting with it (for a monorepo publishing several tools under one repo, like `bitwarden/sdk-sm`'s `bws-` releases) — echoes the tag, or nothing on failure or no match (caller checks for an empty result) |
+| `h4_github_latest_tag <owner/repo> [prefix]` | Resolves a GitHub repo's latest release tag — no prefix follows the `github.com/<repo>/releases/latest` redirect, falling back to the REST API's `/releases/latest`; with a prefix, takes the first tag starting with it from the REST API's `/releases` list (for a monorepo publishing several tools under one repo, like `bitwarden/sdk-sm`'s `bws-` releases), falling back to the `releases.atom` feed. Each lookup has a path outside the anonymous API quota (60 requests an hour per IP), which shared CI runners exhaust — echoes the tag, or nothing on failure or no match (caller checks for an empty result) |
 
 ## Automatic git-config self-heal
 
@@ -103,6 +103,11 @@ every dependent feature picks it up on its next install.
 
 ## Version History
 
+- **v1.2.5**: `h4_github_latest_tag` no longer depends on the anonymous REST API quota alone:
+  without a prefix it reads the `github.com/<repo>/releases/latest` redirect first, and with a
+  prefix it falls back to the `releases.atom` feed. Once the 60 requests an hour of a shared CI
+  runner's IP were used up, `jj`, `openbao-env`, `git-absorb` and `bitwarden-secrets-manager`
+  failed to install with "Failed to fetch the latest … version".
 - **v1.2.3**: Added `h4_require_root`. Thirteen `install.sh` scripts each carried their own
   `id -u` check, with five different wordings of the error message; features can now call this
   one instead. Nothing changes for existing features until they are migrated to it.
