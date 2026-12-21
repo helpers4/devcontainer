@@ -163,6 +163,9 @@ jobs:
       - name: Install latest devcontainer CLI
         run: npm install -g @devcontainers/cli
 
+      - name: Serve this revision's features to dependsOn
+        uses: ./.github/actions/local-feature-registry
+
       - name: Create mount sources for dotfiles-sync
         if: matrix.features == 'dotfiles-sync'
         # All bind sources declared in src/dotfiles-sync/devcontainer-feature.json
@@ -222,6 +225,9 @@ jobs:
 
       - name: Install latest devcontainer CLI
         run: npm install -g @devcontainers/cli
+
+      - name: Serve this revision's features to dependsOn
+        uses: ./.github/actions/local-feature-registry
 
       - name: "Test '${{ matrix.features }}' scenarios"
         # Retried — see the test-features job's own comment on the same pattern:
