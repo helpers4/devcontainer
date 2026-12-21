@@ -58,8 +58,15 @@ if [ "${GH_INSTALLED}" = "false" ]; then
     # Resolve 'latest' to an actual version number
     if [ "${GH_VERSION}" = "latest" ]; then
         echo "Resolving latest gh version..."
-        GH_VERSION="$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest \
-            | grep '"tag_name"' | sed 's/.*"v\([^"]*\)".*/\1/')"
+        # github.com redirects /releases/latest to /releases/tag/v<version>. The REST API is only the
+        # fallback: anonymously it allows 60 requests an hour per IP, which shared CI runners use up.
+        # `|| true` leaves a failed lookup to the empty check below.
+        GH_VERSION="$(curl -fsSL --retry 2 -o /dev/null -w '%{url_effective}' https://github.com/cli/cli/releases/latest 2>/dev/null \
+            | sed -n 's|.*/releases/tag/v||p' || true)"
+        if [ -z "${GH_VERSION}" ]; then
+            GH_VERSION="$(curl -fsSL --retry 2 https://api.github.com/repos/cli/cli/releases/latest 2>/dev/null \
+                | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' || true)"
+        fi
         if [ -z "${GH_VERSION}" ]; then
             echo "Failed to resolve latest gh version, aborting"
             exit 1

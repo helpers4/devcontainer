@@ -105,6 +105,9 @@ gh auth login
 
 ## Version History
 
+- **v1.0.8**: `latest` is resolved from the `github.com/cli/cli/releases/latest` redirect, with the
+  REST API as the fallback. The anonymous API allows 60 requests an hour per IP; on shared CI
+  runners it answered 403 and the install aborted.
 - **v1.0.7**: Documentation only, no functional change — added a "When to use this" section
   with alternatives, matching the equivalent sections other features in this catalog already had.
 - **v1.0.6**: Internal cleanup, no behavior change — dropped a dead `_BUILD_ARG_GHVERSION`
