@@ -1,0 +1,25 @@
+# This file is part of helpers4.
+# Copyright (C) 2025 baxyz
+# SPDX-License-Identifier: LGPL-3.0-or-later
+
+name: Local feature registry
+description: >-
+  Publishes the checked-out features to a registry on localhost and points their dependsOn at it,
+  so `devcontainer features test` installs this revision's dependencies.
+
+# `devcontainer features test` only takes the features named by --features from src/. Everything
+# they depend on is pulled from the registry their dependsOn names: with ghcr.io, a pull request
+# touching helpers4-common would be tested against the released helpers4-common.
+runs:
+  using: composite
+  steps:
+    - name: Publish the features to localhost
+      shell: bash
+      run: |
+        set -euo pipefail
+        docker run -d --name feature-registry -p 5000:5000 registry:3
+        curl -fsS --retry 10 --retry-connrefused --retry-all-errors --retry-delay 1 http://localhost:5000/v2/
+        # The CLI only speaks plain HTTP to a registry whose hostname is `localhost`.
+        sed -i 's#"ghcr\.io/helpers4/devcontainer/#"localhost:5000/helpers4/devcontainer/#' \
+          src/*/devcontainer-feature.json
+        devcontainer features publish --registry localhost:5000 --namespace helpers4/devcontainer ./src

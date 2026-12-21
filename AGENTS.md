@@ -302,17 +302,13 @@ container for users, sometimes silently.
   one specific value via `--replace-all <key> <new> <old-as-anchored-regex>`,
   not a plain set, or the write silently fails while still claiming success.
   **Testing note**: `devcontainer features test --features <consumer> .`
-  resolves a `dependsOn` reference like `ghcr.io/helpers4/devcontainer/
-  helpers4-common:1` from the *published GHCR registry*, not this repo's
-  local `src/` tree — only the feature passed directly via `--features` gets
-  freshly-built local content. A consumer feature that needs brand-new,
-  not-yet-published `helpers4-common` behavior will fail its own CI test
-  until `helpers4-common`'s version bump actually merges to `main` and
-  `release.yml` publishes it — this isn't a bug in the consumer, it's this
-  repo's test harness validating an intermediate state that never exists in
-  production (both features release atomically on the same merge). Land the
-  `helpers4-common` change in its own PR first when a consumer's test would
-  otherwise depend on unreleased behavior.
+  only takes the features passed via `--features` from this repo's `src/`;
+  a `dependsOn` reference like `ghcr.io/helpers4/devcontainer/
+  helpers4-common:1` is pulled from the registry it names, i.e. the
+  *published* version. In CI, `.github/actions/local-feature-registry`
+  publishes the checked-out features to a registry on `localhost` and points
+  `dependsOn` at it, so a PR is tested against its own `helpers4-common`.
+  A local run without that step still tests against the published one.
 - **`devcontainer-feature.json` must be plain JSON — no `//` comments.**
   `devcontainers/action` parses it with `JSON.parse`, which chokes on JSONC —
   broke the release workflow once (commit `4e6e5ee`). Put rationale in the
